@@ -7,8 +7,8 @@ const router = Router();
 let users = [
     {
         id: 1,
-        name: "mwk",
-        email: "mwk@example.com"
+        name: "sara",
+        email: "sara@example.com"
     },
     {
         id: 2,
