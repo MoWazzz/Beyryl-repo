@@ -26,6 +26,12 @@ export class User {
   @Column({ length: 255 })
   email!: string;
 
+  @Column({ name: 'password_hash', length: 255, nullable: true })
+  passwordHash!: string;
+
+  @Column({ type: 'varchar', length: 20, default: 'user' })
+  role!: 'user' | 'admin';
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

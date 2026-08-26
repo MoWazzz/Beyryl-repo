@@ -1,13 +1,52 @@
 services:
   postgres:
-   image: postgres:16
-   container_name: pg-training
-   restart: unless-stopped
-   environment:
-    POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: 123456
-    POSTGRES_DB: nestjs_typeorm
-   env_file:
+    image: postgres:16
+    container_name: pg-training
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: nestjs_typeorm
+    env_file:
       - .env
-   ports:
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nestjs_typeorm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nestjs-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
